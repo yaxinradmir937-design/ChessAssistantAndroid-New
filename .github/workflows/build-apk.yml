@@ -35,16 +35,15 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
+        - name: Show Kotlin source around errors
         run: |
-          unzip -q ChessAssistantAndroid_v0.9_training_source.zip -d project
-
-      - name: Build APK
-        working-directory: project
-        run: gradle --no-daemon -Pkotlin.jvm.target.validation.mode=warning clean assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ChessAssistant-APK-v0.9
-          path: project/app/build/outputs/apk/debug/app-debug.apk
-
+          echo "----- Lines 85-110 -----"
+          find . -name MainActivity.kt
+          echo "----- Checking source -----"
+          find . -name MainActivity.kt -exec sed -n '85,110p' {} \;
+          echo "----- Lines 195-220 -----"
+          find . -name MainActivity.kt -exec sed -n '195,220p' {} \;
+                - name: Build APK
+        run: |
+          echo "Building APK..."
+          ./gradlew assembleRelease
